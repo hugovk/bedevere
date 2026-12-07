@@ -142,10 +142,11 @@ When a PR is merged, replaces `needs backport to bugfix branches` and
 `needs backport to security branches` with the matching
 `needs backport to X.Y` labels, so the branches are chosen at merge time
 rather than when the PR was labelled. "Bugfix" covers branches in bugfix or
-prerelease status and "security" covers security-only branches, as listed in
-the [release cycle API](https://peps.python.org/api/release-cycle.json);
-a security fix needs both labels. Adding a meta label to an already merged PR
-expands it straight away.
+prerelease status. "Security" covers every branch that takes security fixes:
+the bugfix branches plus the security-only ones, so a security fix needs only
+that label. Branch statuses come from the
+[release cycle API](https://peps.python.org/api/release-cycle.json). Adding a
+meta label to an already merged PR expands it straight away.
 
 ## PR State Machine
 

@@ -564,9 +564,10 @@ async def test_other_branch_created(ref):
             ["3.16", "3.15", "3.14"],
             [BUGFIX_LABEL_URL],
         ),
+        # Security fixes go to every supported branch.
         (
             [SECURITY_LABEL],
-            ["3.13", "3.12", "3.11"],
+            ["3.16", "3.15", "3.14", "3.13", "3.12", "3.11"],
             [SECURITY_LABEL_URL],
         ),
         (
@@ -646,6 +647,9 @@ async def test_meta_label_expanded_when_added_after_merge():
         (
             LABELS_URL,
             [
+                "needs backport to 3.16",
+                "needs backport to 3.15",
+                "needs backport to 3.14",
                 "needs backport to 3.13",
                 "needs backport to 3.12",
                 "needs backport to 3.11",
