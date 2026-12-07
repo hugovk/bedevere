@@ -36,9 +36,7 @@ RELEASE_CYCLE_URL = "https://peps.python.org/api/release-cycle.json"
 # Meta labels, and the release-cycle statuses of the branches they stand for.
 META_BACKPORT_LABELS = {
     "needs backport to bugfix branches": frozenset({"bugfix", "prerelease"}),
-    "needs backport to security branches": frozenset(
-        {"bugfix", "prerelease", "security"}
-    ),
+    "needs backport to all branches": frozenset({"bugfix", "prerelease", "security"}),
 }
 UNRESOLVED_META_LABEL_MESSAGE = (
     "Could not look up which branches {labels} currently "

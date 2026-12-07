@@ -68,12 +68,12 @@ RELEASE_CYCLE = {
     "3.10": {"branch": "3.10", "status": "end-of-life"},
 }
 BUGFIX_LABEL = "needs backport to bugfix branches"
-SECURITY_LABEL = "needs backport to security branches"
+ALL_LABEL = "needs backport to all branches"
 ISSUE_URL = "https://api.github.com/repos/python/cpython/issues/1234"
 LABELS_URL = f"{ISSUE_URL}/labels"
 COMMENTS_URL = f"{ISSUE_URL}/comments"
 BUGFIX_LABEL_URL = f"{LABELS_URL}/needs%20backport%20to%20bugfix%20branches"
-SECURITY_LABEL_URL = f"{LABELS_URL}/needs%20backport%20to%20security%20branches"
+ALL_LABEL_URL = f"{LABELS_URL}/needs%20backport%20to%20all%20branches"
 
 
 def meta_label_event(action, labels, *, merged=True, base="main", label=None):
@@ -564,16 +564,15 @@ async def test_other_branch_created(ref):
             ["3.16", "3.15", "3.14"],
             [BUGFIX_LABEL_URL],
         ),
-        # Security fixes go to every supported branch.
         (
-            [SECURITY_LABEL],
+            [ALL_LABEL],
             ["3.16", "3.15", "3.14", "3.13", "3.12", "3.11"],
-            [SECURITY_LABEL_URL],
+            [ALL_LABEL_URL],
         ),
         (
-            [BUGFIX_LABEL, SECURITY_LABEL],
+            [BUGFIX_LABEL, ALL_LABEL],
             ["3.16", "3.15", "3.14", "3.13", "3.12", "3.11"],
-            [BUGFIX_LABEL_URL, SECURITY_LABEL_URL],
+            [ALL_LABEL_URL, BUGFIX_LABEL_URL],
         ),
     ],
 )
@@ -639,8 +638,8 @@ async def test_labeled_without_expanding(label, merged):
 
 async def test_meta_label_expanded_when_added_after_merge():
     # Only the label that was just added is expanded.
-    labels = [BUGFIX_LABEL, SECURITY_LABEL]
-    event = meta_label_event("labeled", labels, label=SECURITY_LABEL)
+    labels = [BUGFIX_LABEL, ALL_LABEL]
+    event = meta_label_event("labeled", labels, label=ALL_LABEL)
     gh = meta_label_gh(labels)
     await backport.router.dispatch(event, gh, session=FakeSession(RELEASE_CYCLE))
     assert gh.post_ == [
@@ -656,7 +655,7 @@ async def test_meta_label_expanded_when_added_after_merge():
             ],
         )
     ]
-    assert gh.delete_urls == [SECURITY_LABEL_URL]
+    assert gh.delete_urls == [ALL_LABEL_URL]
 
 
 async def test_meta_labels_skip_base_branch_and_existing_labels():
@@ -712,7 +711,7 @@ async def test_release_cycle_fetch_failure_uses_last_good_copy():
 
 
 async def test_release_cycle_fetch_failure_leaves_meta_labels():
-    labels = [BUGFIX_LABEL, SECURITY_LABEL]
+    labels = [BUGFIX_LABEL, ALL_LABEL]
     event = meta_label_event("closed", labels)
     gh = meta_label_gh(labels)
     session = FakeSession(exc=OSError("boom"))
@@ -721,5 +720,5 @@ async def test_release_cycle_fetch_failure_leaves_meta_labels():
     assert len(gh.post_) == 1
     url, data = gh.post_[0]
     assert url == COMMENTS_URL
-    assert f"`{BUGFIX_LABEL}` and `{SECURITY_LABEL}`" in data["body"]
+    assert f"`{ALL_LABEL}` and `{BUGFIX_LABEL}`" in data["body"]
     assert "by hand" in data["body"]
